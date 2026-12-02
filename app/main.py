@@ -1,4 +1,4 @@
-import os
+﻿import os
 import csv
 import io
 from datetime import date
@@ -44,7 +44,7 @@ class Record(Base):
 def create_app(database_url=None):
     engine=create_engine(database_url or os.getenv('DATABASE_URL','sqlite:///applications.db'))
     Base.metadata.create_all(engine)
-    api=FastAPI(title='ApplicationOS',version='0.2.0')
+    api=FastAPI(title='ApplicationOS',version='0.3.0')
     def serialize(r): return {'id':r.id, **{k:getattr(r,k) for k in Application.model_fields}}
     def key(company, role):
         return (' '.join(company.split()).casefold(), ' '.join(role.split()).casefold())
@@ -102,3 +102,16 @@ def create_app(database_url=None):
             s.delete(r);s.commit()
     return api
 app=create_app()
+from app.recruitment_api import router as recruitment_router
+app.include_router(recruitment_router)
+from pathlib import Path
+from fastapi.responses import FileResponse
+@app.get("/recruitment")
+def recruitment_dashboard():
+    return FileResponse(
+        Path(__file__).resolve().parent / "recruitment.html"
+    )
+
+from app.intelligence_api import router as intelligence_router
+app.include_router(intelligence_router)
+

@@ -7,3 +7,8 @@ __pycache__/
 *.db-*
 *.sqlite*
 .env.*
+*.backup
+credentials.json
+token.json
+client_secret*.json
+*.log

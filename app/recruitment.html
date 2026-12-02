@@ -1,0 +1,216 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ApplicationOS | Recruitment Intelligence</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 32px;
+}
+h1 { margin-bottom: 8px; }
+.subtitle { color: #94a3b8; }
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+}
+.card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+}
+.number {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+.toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+button, select, input, a.button {
+    background: #1e293b;
+    color: white;
+    border: 1px solid #475569;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+button, a.button { cursor: pointer; }
+a.button { text-decoration: none; }
+button:hover { background: #334155; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #1e293b;
+}
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+    overflow-wrap: anywhere;
+}
+th { color: #94a3b8; }
+.Confirmation { color: #4ade80; }
+.Assessment { color: #fbbf24; }
+.Interview { color: #60a5fa; }
+.Rejection { color: #f87171; }
+.Offer { color: #34d399; }
+.Recruiter { color: #c084fc; }
+.reviewed { opacity: 0.5; }
+.table-wrap { overflow-x: auto; }
+#status { color: #94a3b8; margin: 15px 0; }
+</style>
+</head>
+<body>
+<h1>Recruitment Intelligence</h1>
+<p class="subtitle">ApplicationOS v0.3 | Gmail-powered recruitment tracking</p>
+<div class="cards" id="cards"></div>
+<div class="toolbar">
+    <a class="button" href="/">Dashboard</a>
+    <button onclick="loadEmails()">Refresh</button>
+    <button id="syncButton" onclick="syncGmail()">Sync Gmail</button>
+    <select id="filter" onchange="render()">
+        <option value="All">All categories</option>
+        <option>Confirmation</option>
+        <option>Assessment</option>
+        <option>Interview</option>
+        <option>Rejection</option>
+        <option>Offer</option>
+        <option>Recruiter</option>
+    </select>
+    <input id="search" placeholder="Search emails..." oninput="render()">
+</div>
+<div id="status">Loading...</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+    <th>Category</th>
+    <th>Subject</th>
+    <th>Sender</th>
+    <th>Possible deadline</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="emails"></tbody>
+</table>
+</div>
+<script>
+let emails = [];
+const categories = [
+    "Confirmation", "Assessment", "Interview",
+    "Offer", "Rejection", "Recruiter"
+];
+async function loadEmails() {
+    try {
+        const response = await fetch("/api/recruitment/emails");
+        if (!response.ok) throw new Error("Unable to load emails");
+        emails = await response.json();
+        render();
+    } catch (error) {
+        document.getElementById("status").textContent = error.message;
+    }
+}
+function render() {
+    const cards = document.getElementById("cards");
+    cards.replaceChildren();
+    categories.forEach(category => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const label = document.createElement("div");
+        label.textContent = category;
+        const number = document.createElement("div");
+        number.className = "number " + category;
+        number.textContent = emails.filter(
+            e => e.category === category
+        ).length;
+        card.append(label, number);
+        cards.appendChild(card);
+    });
+    const filter = document.getElementById("filter").value;
+    const search = document.getElementById("search").value.toLowerCase();
+    const filtered = emails.filter(email =>
+        (filter === "All" || email.category === filter) &&
+        ((email.subject || "") + " " + (email.sender || ""))
+            .toLowerCase().includes(search)
+    );
+    const table = document.getElementById("emails");
+    table.replaceChildren();
+    filtered.forEach(email => {
+        const row = document.createElement("tr");
+        if (email.reviewed) row.className = "reviewed";
+        [
+            email.category,
+            email.subject,
+            email.sender,
+            email.deadline || "-"
+        ].forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            if (index === 0) cell.className = email.category;
+            row.appendChild(cell);
+        });
+        const action = document.createElement("td");
+        const button = document.createElement("button");
+        button.textContent = email.reviewed ? "Reviewed" : "Mark reviewed";
+        button.disabled = Boolean(email.reviewed);
+        button.onclick = () => reviewEmail(email.gmail_id);
+        action.appendChild(button);
+        row.appendChild(action);
+        table.appendChild(row);
+    });
+    document.getElementById("status").textContent =
+        `${filtered.length} displayed / ${emails.length} imported emails`;
+}
+async function reviewEmail(id) {
+    const response = await fetch(
+        "/api/recruitment/review/" + encodeURIComponent(id),
+        { method: "POST" }
+    );
+    if (response.ok) {
+        await loadEmails();
+    } else {
+        alert("Unable to mark email as reviewed.");
+    }
+}
+loadEmails();
+</script>
+<script>
+async function syncGmail() {
+    const button = document.getElementById("syncButton");
+    const status = document.getElementById("status");
+    button.disabled = true;
+    button.textContent = "Synchronizing...";
+    status.textContent = "Retrieving recruitment emails from Gmail...";
+    try {
+        const response = await fetch(
+            "/api/recruitment/sync",
+            { method: "POST" }
+        );
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.detail || "Sync failed");
+        }
+        await loadEmails();
+        status.textContent = "Gmail synchronization completed.";
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Sync Gmail";
+    }
+}
+</script>
+</body>
+</html>
+

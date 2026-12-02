@@ -30,3 +30,36 @@ Single-user local prototype, without authentication. Do not expose it to the pub
 - Gmail OAuth with read-only permissions and assessment extraction
 - User-approved reminders and stronger posting-ID duplicate detection
 - Authentication and secure deployment
+## v0.3.0 - Recruitment Intelligence
+ApplicationOS now integrates with Gmail to help users
+manage recruitment communications alongside applications.
+### New features
+- Secure Google OAuth 2.0 authentication
+- Read-only Gmail integration
+- Recruitment email classification
+- Employer identification
+- Application matching suggestions
+- Missing application detection
+- Recruitment intelligence dashboard
+- One-click Gmail synchronization
+- Persistent SQLite email storage
+- Duplicate email prevention
+- Exponential backoff and API rate limiting
+- Preliminary deadline extraction
+- Eleven passing automated tests
+### Gmail setup
+1. Enable the Gmail API in Google Cloud Console.
+2. Create a Desktop OAuth client.
+3. Store credentials.json in a private local directory.
+   On Windows, use %LOCALAPPDATA%\ApplicationOS.
+4. Run python app/gmail_auth.py.
+5. Authorize read-only Gmail access.
+6. Launch ApplicationOS.
+7. Navigate to /intelligence and select Sync Gmail.
+### Security and limitations
+OAuth credentials, tokens and local databases are excluded
+from version control. Run the application on localhost.
+Email classification and employer matching are heuristic.
+Review suggested changes before updating applications.
+Automatic background synchronization and deadline
+notifications are planned for a future release.
