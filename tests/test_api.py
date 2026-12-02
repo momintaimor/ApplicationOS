@@ -21,3 +21,18 @@ def test_persistence(tmp_path):
     url='sqlite:///'+str(tmp_path/'test.db')
     c=TestClient(create_app(url));c.post('/api/applications',json={'company':'X','role':'Intern'})
     assert TestClient(create_app(url)).get('/api/applications').json()[0]['company']=='X'
+
+def test_duplicates(tmp_path):
+    c=TestClient(create_app('sqlite:///'+str(tmp_path/'test.db')))
+    assert c.post('/api/applications',json={'company':'Acme','role':'Intern'}).status_code==201
+    assert c.post('/api/applications',json={'company':' acme ','role':'INTERN'}).status_code==409
+    assert c.post('/api/applications',json={'company':'Acme','role':'Other'}).status_code==201
+    assert c.put('/api/applications/2',json={'company':'Acme','role':'Intern'}).status_code==409
+
+def test_import(tmp_path):
+    c=TestClient(create_app('sqlite:///'+str(tmp_path/'test.db')))
+    r=c.post('/api/import',json={'csv':'company,role,status,deadline\nAcme,Intern,Applied,2027-01-01\nACME,intern,Saved,\nBeta,Intern,Bad,\nGamma,Engineer,Saved,\n'})
+    assert r.status_code==200
+    assert r.json()['imported']==2 and r.json()['duplicates']==1 and len(r.json()['errors'])==1
+    assert len(c.get('/api/applications').json())==2
+    assert c.post('/api/import',json={'csv':'wrong,header\na,b'}).status_code==422
