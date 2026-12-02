@@ -1,4 +1,4 @@
-# ApplicationOS v0.2.0
+﻿# ApplicationOS v0.3.0
 A local-first job application tracker for Project ACE. Manage application records, statuses, deadlines, next actions and notes. Filter records, inspect overdue actions, import/export CSV, view pipeline and weekly application counts, and move records on a Kanban board. Light/dark mode and responsive layout are included.
 
 ## CSV import
@@ -19,7 +19,7 @@ Open http://127.0.0.1:8000. API docs: http://127.0.0.1:8000/docs.
 `python -m pytest -q` (inside the virtual environment).
 
 ## Architecture
-Browser (HTML/CSS/JavaScript) → FastAPI REST API → SQLAlchemy → SQLite. SQLite stores records in applications.db. PostgreSQL can be configured with DATABASE_URL (e.g. postgresql+psycopg://user:password@localhost/db), but has not yet been integration-tested. Dockerfile and CI workflow supplied; neither has been executed here.
+Browser (HTML/CSS/JavaScript) â†’ FastAPI REST API â†’ SQLAlchemy â†’ SQLite. SQLite stores records in applications.db. PostgreSQL can be configured with DATABASE_URL (e.g. postgresql+psycopg://user:password@localhost/db), but has not yet been integration-tested. Dockerfile and CI workflow supplied; neither has been executed here.
 
 ## Scope and security
 Single-user local prototype, without authentication. Do not expose it to the public internet. No Gmail connection, notifications, automatic submissions, or account creation are implemented. No real application records are bundled. CSV export covers all records. Database and credentials are excluded from Git.
@@ -63,3 +63,4 @@ Email classification and employer matching are heuristic.
 Review suggested changes before updating applications.
 Automatic background synchronization and deadline
 notifications are planned for a future release.
+
