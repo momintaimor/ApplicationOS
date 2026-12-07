@@ -78,7 +78,7 @@ th { color: #94a3b8; }
 <div class="toolbar">
     <a class="button" href="/">Dashboard</a>
     <button onclick="loadEmails()">Refresh</button>
-    <button id="syncButton" onclick="syncGmail()">Sync Gmail</button>
+    <a href="/mail-review">Open new labeled Mail review</a>
     <select id="filter" onchange="render()">
         <option value="All">All categories</option>
         <option>Confirmation</option>
@@ -186,30 +186,7 @@ async function reviewEmail(id) {
 loadEmails();
 </script>
 <script>
-async function syncGmail() {
-    const button = document.getElementById("syncButton");
-    const status = document.getElementById("status");
-    button.disabled = true;
-    button.textContent = "Synchronizing...";
-    status.textContent = "Retrieving recruitment emails from Gmail...";
-    try {
-        const response = await fetch(
-            "/api/recruitment/sync",
-            { method: "POST" }
-        );
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.detail || "Sync failed");
-        }
-        await loadEmails();
-        status.textContent = "Gmail synchronization completed.";
-    } catch (error) {
-        status.textContent = error.message;
-    } finally {
-        button.disabled = false;
-        button.textContent = "Sync Gmail";
-    }
-}
+
 </script>
 </body>
 </html>

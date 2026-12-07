@@ -1,7 +1,6 @@
-﻿import re, base64, sqlite3
+import re, base64
 from html.parser import HTMLParser
 from email.utils import parseaddr
-from app.recruitment_db import DB_PATH, initialize
 
 class TextParser(HTMLParser):
     def __init__(self):
@@ -61,23 +60,4 @@ def propose(email, applications):
 PROMO=('notifications.joinhandshake.com','updates-noreply@linkedin.com','seekr@projectbasta.com','notifications@us.greenhouse-jobs.com')
 
 def sync():
-    from app.gmail_retry import safe_execute
-    from app.gmail_sync import get_service
-    initialize(); service=get_service(); page=None; added=updated=skipped=0
-    while True:
-        result=safe_execute(service.users().messages().list(userId='me',q='newer_than:7d -in:sent {application assessment interview internship recruiter hackerrank codesignal hirevue offer}',maxResults=100,pageToken=page))
-        for item in result.get('messages',[]):
-            data=safe_execute(service.users().messages().get(userId='me',id=item['id'],format='full'))
-            headers={h['name'].lower():h['value'] for h in data['payload']['headers']}; sender=headers.get('from',''); subject=headers.get('subject',''); snippet=data.get('snippet','')
-            if 'SENT' in data.get('labelIds',[]) or any(p in sender.lower() for p in PROMO): skipped+=1; continue
-            body=body_text(data['payload']) or snippet; category=classify(subject,body)
-            if category=='Unclassified': skipped+=1; continue
-            with sqlite3.connect(DB_PATH) as conn:
-                old=conn.execute('SELECT 1 FROM recruitment_emails WHERE gmail_id=?',(item['id'],)).fetchone()
-                conn.execute("INSERT INTO recruitment_emails(gmail_id,sender,subject,category,received_at,snippet,deadline) VALUES(?,?,?,?,?,?,?) ON CONFLICT(gmail_id) DO UPDATE SET category=excluded.category,deadline=excluded.deadline",(item['id'],sender,subject,category,headers.get('date',''),snippet,deadline(body)))
-                if old: updated+=1
-                else: added+=1
-        page=result.get('nextPageToken')
-        if not page: break
-    return {'new':added,'existing':updated,'skipped':skipped}
-
+    raise RuntimeError("The broad legacy Gmail sync was retired; use the local Mail review queue.")

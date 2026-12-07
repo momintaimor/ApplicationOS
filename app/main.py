@@ -41,6 +41,10 @@ class Record(Base):
     next_action: Mapped[str] = mapped_column(Text)
     notes: Mapped[str] = mapped_column(Text)
 
+from app.mail_review import queue_model
+from app.mail_review_api import build_router
+MailReview = queue_model(Base)
+
 def create_app(database_url=None):
     engine=create_engine(database_url or os.getenv('DATABASE_URL','sqlite:///applications.db'))
     Base.metadata.create_all(engine)
@@ -100,6 +104,7 @@ def create_app(database_url=None):
             r=s.get(Record,id)
             if not r: raise HTTPException(404,'Application not found')
             s.delete(r);s.commit()
+    api.include_router(build_router(engine, MailReview, Record, Application, duplicate))
     return api
 app=create_app()
 from app.recruitment_api import router as recruitment_router

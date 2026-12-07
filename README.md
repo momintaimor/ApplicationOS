@@ -21,7 +21,7 @@ Verify the portable edition with `node --test tests/*.test.cjs`. Its files are s
 - Track companies, roles, statuses, deadlines, notes, and next actions in a filterable list or Kanban board.
 - See overdue follow-ups, pipeline totals, and weekly application counts.
 - Import and export records as CSV.
-- Manually sync Gmail with optional **read-only** OAuth and review likely employer and application matches. The software does not send email or submit applications.
+- Review fictional recruitment messages or manually import limited metadata from a specific Gmail label with optional **read-only** OAuth. The software does not send mail or submit applications.
 
 ApplicationOS uses a plain HTML/CSS/JavaScript interface, a FastAPI API, and SQLAlchemy with a local SQLite database.
 
@@ -30,7 +30,7 @@ ApplicationOS uses a plain HTML/CSS/JavaScript interface, a FastAPI API, and SQL
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000. The API docs are at http://127.0.0.1:8000/docs.
@@ -43,18 +43,26 @@ Use the columns `company,role,status,url,applied,deadline,next_action,notes`. On
 
 If upgrading from v0.1, stop the server and back up `applications.db` before replacing the source files.
 
-## Optional Gmail setup (Windows)
+## Local Mail review, no Google account needed
 
-1. Enable the Gmail API and create a Desktop OAuth client in Google Cloud Console.
-2. Put its `credentials.json` in `%LOCALAPPDATA%\ApplicationOS`.
-3. Run `python app/gmail_auth.py` and authorize read-only access.
-4. Start the app, open `/intelligence`, and select **Sync Gmail**.
+Start the server using the command above and visit [Mail review](http://127.0.0.1:8000/mail-review). Click **Load fictional sample mail**. Review the first confirmation, choose **Create a new application**, and approve. Then select that existing record for the assessment and interview. The queue does not change your applications until you approve. The sample queue is idempotent; previously approved or dismissed samples will not come back. To rerun the demo from scratch, point `DATABASE_URL` at a new local SQLite file before starting the server (do not delete your real tracker). On Windows PowerShell, set `$env:DATABASE_URL = "sqlite:///applicationos-demo.db"` before starting it.
 
-The import stores selected email information in local SQLite and suggests classifications, application matches, and possible deadlines. Review suggestions yourself. The sync is manual; there are no automatic deadline notifications.
+An existing application’s notes, posting link, action, and due date are preserved. The queue rejects a suggestion based on an outdated status or one that would move a record backwards. Linked items can also be acknowledged with **Keep current status**. No message data is included in application CSV export.
+
+### Optional Gmail import
+
+This is for **personal, local** development, separate from the public portable site. Download source and run Python 3.12 locally. No Gmail authorization is needed to test the sample queue.
+
+1. In your own Google Cloud project, enable the Gmail API and create a Desktop OAuth client. If the consent screen is in testing, add your account as a test user. Some school/work Google accounts block this permission.
+2. Save the downloaded Desktop client configuration as `credentials.json` in your private ApplicationOS config folder: `%LOCALAPPDATA%\ApplicationOS` on Windows, `~/Library/Application Support/ApplicationOS` on macOS, or `~/.config/ApplicationOS` on Linux (honors `XDG_CONFIG_HOME`). Create the folder if missing. Never share this file or the token.
+3. Run `python -m app.gmail_auth` from the repository with the virtual environment active. Only approve if comfortable with Google’s Gmail read-only scope. The browser consent step is separate from starting the app.
+4. Create a custom Gmail label (for example, `Recruiting`) and apply it only to messages you want reviewed. In **Mail review**, type the exact label name and choose a bounded date/quantity. Start the import yourself.
+
+The adapter retrieves From and Subject plus internal date and label identifiers. It does not retrieve a body or attachment, so **it does not extract deadlines**. Only the inferred company, role, status, received date, source, review outcome, and a hashed message identifier enter the local queue. The label and date controls restrict the app’s requests: Google’s [restricted read-only Gmail permission](https://developers.google.com/workspace/gmail/api/auth/scopes) can technically read more than that label. This is not a verified public Gmail app. There is no background polling or sending. The previous broad sync was retired; if a former version already stored snippets, they are not automatically deleted or carried into the new queue.
 
 ## Privacy and scope
 
-The FastAPI server is a single-user prototype without app authentication. **Run it on localhost and do not expose it to the public internet.** OAuth files and local databases are excluded from Git. Never commit your database, credentials, mailbox exports, or actual recruiting records. Use fictional records in public demos and screenshots.
+The FastAPI server is a single-user prototype without app authentication. **Run it on localhost and do not expose it to the public internet.** OAuth files and local databases are excluded from Git. Keep the service bound to `127.0.0.1`; do not expose or proxy it to other devices. Never commit your database, credentials, mailbox exports, or actual recruiting records. Use fictional records in public demos and screenshots.
 
 ## Roadmap
 

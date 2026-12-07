@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mail review | ApplicationOS Local</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#192f2a;background:#f5f3ee}*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid #c7d3cb;background:#fffcf6}.wrap{max-width:900px;margin:auto;padding:14px clamp(15px,4vw,35px)}.header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}a{color:#20594b;font-weight:700}h1{margin-bottom:.3rem;font:700 clamp(2.1rem,6vw,3.4rem)/1.05 Georgia,serif;letter-spacing:-.035em}h2,h3{line-height:1.2;margin-bottom:.4rem}p{margin:.55rem 0;color:#435950}.intro{margin:24px 0}.panel,.card{padding:17px;border:1px solid #cbd7cc;border-radius:13px;background:#fffcf6;margin:14px 0}.card h3{overflow-wrap:anywhere}.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:#e7eee6;color:#1c5846;font-size:.82rem;font-weight:750}.small{font-size:.86rem}.tools{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}button,input,select{font:inherit;border:1px solid #a2b3a6;border-radius:8px;background:white;color:#192f2a;padding:7px 10px;min-height:42px}button{cursor:pointer;font-weight:700}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:#1c5846;color:white}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.fields label{display:grid;gap:5px;font-size:.87rem;font-weight:700}.full{grid-column:1/-1}[hidden]{display:none!important}.notice{background:#e7eee6;padding:9px}.error{color:#8b2b20;background:#fff1e9;padding:9px}summary{cursor:pointer;font-weight:750}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ad541a;outline-offset:2px}@media(max-width:520px){.fields{grid-template-columns:1fr}}
+</style><script src="/mail-review.js" defer></script></head>
+<body><header><div class="wrap header"><strong>ApplicationOS · Local edition</strong><a href="/">Back to applications</a></div></header>
+<main class="wrap">
+<section class="intro" aria-labelledby="title"><span class="pill">Runs on your computer</span><h1 id="title">Mail review</h1>
+<p>Turn an application confirmation, assessment, or interview message into a reviewed tracker update. Nothing changes until you approve it.</p></section>
+<section class="panel" aria-labelledby="sources"><h2 id="sources">Choose what to import</h2>
+<p>Try three fictional recruiting messages first. You don’t need a Gmail account.</p>
+<div class="tools"><button id="samples" class="primary" type="button">Load fictional sample mail</button><button id="refresh" type="button">Refresh queue</button></div>
+<details><summary>Import from a Gmail label (optional)</summary>
+<p class="small">Only use this after separately setting up local Gmail authorization. This request reads one named custom label. It reads message headers, not email bodies, so it does not detect deadlines. Google’s read-only permission is wider than this import.</p>
+<form id="gmail" class="fields" autocomplete="off">
+<label class="full">Exact custom Gmail label<input name="label" maxlength="225" required placeholder="e.g. Recruiting"></label>
+<label>Look back (days, 1–30)<input name="days" type="number" min="1" max="30" value="14" required></label>
+<label>Scan at most (1–50)<input name="limit" type="number" min="1" max="50" value="20" required></label>
+<div class="full"><button type="submit">Import only this label</button></div>
+</form></details>
+<p id="notice" class="notice" role="status" hidden></p><p id="error" class="error" role="alert" hidden></p>
+</section>
+<section aria-labelledby="queueHeading"><h2 id="queueHeading">Waiting for review</h2>
+<p class="small">Check each suggestion, pick an existing application or create one, then approve or dismiss. Recruiter names, email subjects and message bodies are not saved in this queue.</p>
+<div id="queue"><p>Loading suggestions…</p></div></section>
+</main></body></html>
