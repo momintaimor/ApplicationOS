@@ -45,3 +45,29 @@ test('demo examples are fictional, actionable, and date-relative',()=>{
   assert(rows.every(row => row.company.includes('(sample)')));
   assert(rows.some(row => t.due(row)));
 });
+
+test('the student to-do shows overdue, today, next seven days and ordinary actions',()=>{
+  const date=new Date(2027,5,10,12,0,0);
+  const row=(company,data={})=>t.normalize({company,role:'Intern',...data});
+  const overdue=row('Older',{deadline:'2027-06-08'});
+  const today=row('Today',{deadline:'2027-06-10'});
+  const next=row('Later',{deadline:'2027-06-17'});
+  const ordinary=row('Undated',{next_action:'Draft one question'});
+  const future=row('Future',{deadline:'2027-06-18'});
+  const done=row('Done',{deadline:'2027-06-07',action_completed:'2027-06-10'});
+  const closed=row('Closed',{status:'Rejected',deadline:'2027-06-09',next_action:'Draft a question'});
+  assert.deepEqual(t.upNext([overdue,today,next,ordinary,future,done,closed],date),
+    {overdue:[overdue],today:[today],next:[next],anytime:[ordinary]});
+  assert.equal(t.due(done,'2027-06-10'),false);
+  assert.equal(t.hasOpenAction(future),true);
+  assert.equal(t.hasOpenAction(closed),false);
+});
+test('done keeps dates, notes and action through reload/export; a new action resets it',()=>{
+  const record=t.normalize({company:'Example',role:'Intern',deadline:'2027-06-10',
+    next_action:'Reply to the recruiter',action_completed:'2027-06-10',notes:'Retain me'});
+  assert.deepEqual(t.prepareImport(t.csv([record]),[]).added,[record]);
+  assert.equal(t.afterEdit({...record,notes:'Edited'},record).action_completed,'2027-06-10');
+  assert.equal(t.afterEdit({...record,next_action:'Prepare for the call'},record).action_completed,undefined);
+  assert.equal(t.afterEdit({...record,deadline:'2027-06-11'},record).action_completed,undefined);
+  assert.equal(record.deadline,'2027-06-10');
+});

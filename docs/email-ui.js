@@ -21,8 +21,8 @@
     $('emailCompany').disabled=Boolean(existing);
     $('emailRole').disabled=Boolean(existing);
     $('emailCurrent').hidden=!existing;
-    $('emailCurrent').textContent=existing ? `Current status: ${existing.status}. Existing deadline: ${existing.deadline || 'none'}. Only an explicitly approved date can replace it. An earlier status will not replace a later one.` : '';
-    $('emailUseDeadline').checked=false;
+    $('emailCurrent').textContent=existing ? `Current status: ${existing.status}. Existing deadline: ${existing.deadline || 'none'}. Only an explicitly approved date can replace it. Current next action: ${existing.next_action || 'none'}. An earlier status will not replace a later one.` : '';
+    $('emailUseDeadline').checked=false; $('emailUseAction').checked=false;
     error();
   }
   $('emailImport').addEventListener('click',()=>{clear();dialog.showModal();$('emailText').focus();});
@@ -37,7 +37,7 @@
       const preview = intake.parse($('emailText').value);
       $('emailText').value='';
       $('emailCompany').value=preview.company; $('emailRole').value=preview.role;
-      $('emailStatus').value=preview.status; $('emailDeadline').value=preview.deadline;
+      $('emailStatus').value=preview.status; $('emailDeadline').value=preview.deadline; $('emailAction').value=preview.nextAction;
       for (const warning of preview.warnings) {
         const item=document.createElement('li');item.textContent=warning;$('emailWarnings').append(item);
       }
@@ -68,8 +68,10 @@
       if (id!=='new' && !record) throw Error('The chosen record is no longer available.');
       const useDeadline=$('emailUseDeadline').checked, deadline=$('emailDeadline').value;
       if (useDeadline && !deadline) throw Error('Enter a reviewed date, or uncheck the deadline option.');
+      const useAction=$('emailUseAction').checked, nextAction=$('emailAction').value.trim();
+      if (useAction && !nextAction) throw Error('Enter a reviewed next action, or uncheck the action option.');
       const {record:next,keptStatus} = intake.apply(record,{company:$('emailCompany').value,role:$('emailRole').value,
-        status:$('emailStatus').value,deadline,useDeadline});
+        status:$('emailStatus').value,deadline,useDeadline,nextAction,useAction});
       rows.commit(next,keptStatus?'Record kept its later or closed status.':record?'Reviewed email update saved.':'Application created from reviewed email.');
       dialog.close(); $('emailImport').focus();
     } catch(e) { error(e.message); }

@@ -57,10 +57,26 @@ test('malformed, unrelated, oversized, or forwarded content is not inferred',()=
 test('privacy: raw message and headers are not retained in any saved record',()=>{
   const source=confirmation+'\n\nDo not retain this raw marker.\nFrom: private@example.test';
   const draft=parse(source);
-  assert.deepEqual(Object.keys(draft),['company','role','status','deadline','warnings']);
+  assert.deepEqual(Object.keys(draft),['company','role','status','deadline','nextAction','warnings']);
   const {record}=apply(null,draft);
   assert.equal(record.notes,'');
   const output=JSON.stringify(record);
   assert(!output.includes('raw marker'));
   assert(!output.includes('private@example.test'));
+});
+
+test('suggested next action is separately editable and opt-in',()=>{
+  const suggestion=parse(assessment);
+  assert.equal(suggestion.nextAction,'Complete the assessment');
+  const existing={...apply(null,parse(confirmation)).record,id:'stable',next_action:'Read the original instructions',deadline:'2027-06-12',notes:'Keep this'};
+  const defaultResult=apply(existing,suggestion).record;
+  assert.equal(defaultResult.next_action,existing.next_action);
+  assert.equal(defaultResult.deadline,existing.deadline);
+  assert.equal(defaultResult.status,'Assessment');
+  const edited=apply({...existing,action_completed:'2027-06-03'},{...suggestion,nextAction:'Complete section two and send',useAction:true}).record;
+  assert.equal(edited.next_action,'Complete section two and send');
+  assert.equal(edited.deadline,existing.deadline);
+  assert.equal(edited.notes,existing.notes);
+  assert.equal(edited.action_completed,undefined);
+  assert.equal(parse(interview).nextAction,'Reply to confirm the interview and prepare');
 });

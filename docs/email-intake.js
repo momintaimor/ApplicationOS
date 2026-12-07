@@ -76,12 +76,14 @@
     const deadline = distinct.size === 1 && !candidates.includes('') && !competingDates ? [...distinct][0] : '';
     if (dateLines.length && !deadline) warnings.push('The deadline is ambiguous or missing a full date. Confirm it manually.');
     if (deadline) warnings.push('Verify the extracted deadline against the email before applying it.');
-    return {company:pick(companies,'company'),role:pick(roles,'role'),status,deadline,warnings};
+    const nextAction = status === 'Assessment' ? 'Complete the assessment' :
+      status === 'Interview' ? 'Reply to confirm the interview and prepare' : '';
+    return {company:pick(companies,'company'),role:pick(roles,'role'),status,deadline,nextAction,warnings};
   }
   function apply(existing, review) {
     if (!existing) return {record:M.normalize({company:review.company,role:review.role,
       status:review.status || 'Saved',applied:review.status==='Applied'?M.today():'',
-      deadline:review.useDeadline ? review.deadline : ''}), keptStatus:false};
+      deadline:review.useDeadline ? review.deadline : '',next_action:review.useAction ? review.nextAction : ''}), keptStatus:false};
     const desired = review.status;
     const keeps = Boolean(desired && desired !== existing.status && (
       closing.has(existing.status) || (existing.status === 'Offer') ||
@@ -90,8 +92,10 @@
     const status = !desired || keeps ? existing.status : desired;
     const normalized = M.normalize({...existing,status,
       applied:existing.applied || (desired==='Applied' && !keeps ? M.today() : ''),
-      deadline:review.useDeadline && review.deadline ? review.deadline : existing.deadline});
-    return {record:{...existing,...normalized},keptStatus:keeps};
+      deadline:review.useDeadline && review.deadline ? review.deadline : existing.deadline,
+      next_action:review.useAction && review.nextAction ? review.nextAction : existing.next_action});
+    const record = {...existing,...normalized};
+    return {record:M.afterEdit(record,existing),keptStatus:keeps};
   }
   const api = {parse,apply};
   if (typeof module !== 'undefined') module.exports = api;

@@ -2,6 +2,7 @@
 ((root) => {
   'use strict';
   const fields = ['company','role','status','url','applied','deadline','next_action','notes'];
+  const csvFields = [...fields,'action_completed'];
   const statuses = ['Saved','Applied','Assessment','Interview','Offer','Rejected','Withdrawn'];
   const closed = new Set(['Offer','Rejected','Withdrawn']);
   const clean = value => String(value ?? '').trim();
@@ -18,7 +19,9 @@
       if (!['https:','http:'].includes(u.protocol) || u.username || u.password) throw Error('Use an HTTP(S) link without credentials.');
       r.url = u.href;
     }
-    for (const key of ['applied','deadline']) {
+    const completed = clean(input.action_completed);
+    if (completed && (r.next_action || r.deadline)) r.action_completed = completed;
+    for (const key of ['applied','deadline','action_completed']) {
       const date = r[key];
       if (date && (!/^\d{4}-\d\d-\d\d$/.test(date) ||
           new Date(date+'T00:00:00Z').toJSON()?.slice(0,10) !== date)) throw Error('Dates must be valid YYYY-MM-DD dates.');
@@ -98,10 +101,34 @@
       const safe = /^[\t\r\n ]*[=+\-@\t\r\n]/.test(text) ? "'"+text : text;
       return '"'+safe.replace(/"/g,'""')+'"';
     };
-    return fields.join(',')+'\r\n'+records.map(r => fields.map(k=>quote(r[k] || '')).join(',')).join('\r\n')+'\r\n';
+    return csvFields.join(',')+'\r\n'+records.map(r => csvFields.map(k=>quote(r[k] || '')).join(',')).join('\r\n')+'\r\n';
   }
+  const hasOpenAction = r => !closed.has(r.status) && !r.action_completed && Boolean(r.deadline || r.next_action);
   function due(r, date = today()) {
-    return !closed.has(r.status) && Boolean(r.deadline) && r.deadline <= date;
+    return hasOpenAction(r) && Boolean(r.deadline) && r.deadline <= date;
+  }
+  function upNext(records, date = new Date()) {
+    const day = today(date), soon = offsetDay(7,date);
+    const groups = {overdue:[],today:[],next:[],anytime:[]};
+    for (const r of records) {
+      if (!hasOpenAction(r)) continue;
+      const due = r.deadline;
+      const key = !due ? 'anytime' : due < day ? 'overdue' : due === day ? 'today' : due <= soon ? 'next' : '';
+      if (key) groups[key].push(r);
+    }
+    for (const group of Object.values(groups)) group.sort((a,b)=>
+      (a.deadline || '').localeCompare(b.deadline || '') || a.company.localeCompare(b.company));
+    return groups;
+  }
+  function afterEdit(record, prior) {
+    const next = {...record};
+    if (prior && prior.action_completed && next.deadline === prior.deadline &&
+        next.next_action === prior.next_action && (next.next_action || next.deadline)) {
+      next.action_completed = prior.action_completed;
+    } else {
+      delete next.action_completed;
+    }
+    return next;
   }
   function examples() {
     return [
@@ -112,7 +139,7 @@
       {company:'Northglass Works (sample)',role:'Operations Coordinator',status:'Offer',applied:offsetDay(-17),next_action:'Review offer details',notes:'Fictional example.'},
     ].map(normalize);
   }
-  const model = {fields,statuses,closed,today,normalize,duplicate,prepareImport,csv,due,examples};
+  const model = {fields,statuses,closed,today,normalize,duplicate,prepareImport,csv,due,hasOpenAction,upNext,afterEdit,examples};
   if (typeof module !== 'undefined') module.exports = model;
   else root.Tracker = model;
 })(globalThis);

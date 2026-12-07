@@ -22,12 +22,17 @@
 <section class="stats" aria-label="Application totals">
 <div><span>All applications</span><strong id="all">0</strong></div><div><span>In progress</span><strong id="active">0</strong></div><div><span>Due today or overdue</span><strong id="due">0</strong></div><div><span>Offers</span><strong id="offers">0</strong></div>
 </section>
-<section class="workspace" aria-labelledby="pipeline">
+<section class="workspace next-board" aria-labelledby="nextTitle">
+<div class="heading"><div><p class="eyebrow">STUDENT TO-DO</p><h2 id="nextTitle" tabindex="-1">Up next</h2></div><button id="moreActions" class="secondary" type="button" hidden>See all open actions</button></div>
+<div id="nextItems"></div>
+<p id="undoAction" class="notice" hidden><span id="undoText" role="status"></span> <button id="undoDone" type="button" class="link">Undo</button></p>
+</section>
+<section id="pipelinePanel" class="workspace" aria-labelledby="pipeline">
 <div class="heading"><div><p class="eyebrow">THE PIPELINE</p><h2 id="pipeline">Applications</h2></div><div class="actions"><button id="emailImport" type="button" class="secondary">Import from email</button><button id="import" type="button" class="secondary">Import CSV</button><button id="export" type="button" class="secondary">Export CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden></div></div>
 <div class="tools">
 <label>Search<input id="search" type="search" placeholder="Company, role, notes…"></label>
 <label>Status<select id="filter"><option value="">All statuses</option></select></label>
-<label>View<select id="view"><option value="all">All applications</option><option value="next">With a next step or due date</option><option value="due">Due today or overdue</option></select></label>
+<label>View<select id="view"><option value="all">All applications</option><option value="next">Open actions and deadlines</option><option value="due">Due today or overdue</option></select></label>
 </div>
 <p id="notice" role="status" aria-live="polite" class="notice" hidden></p>
 <p id="error" role="alert" class="error" hidden></p>
@@ -71,6 +76,8 @@
 <label>Suggested role<input id="emailRole" maxlength="150"></label>
 <label>Status<select id="emailStatus"><option value="">No status change / Saved for a new record</option></select></label>
 <label>Suggested deadline<input id="emailDeadline" type="date"></label>
+<label class="full">Suggested next action<input id="emailAction" maxlength="500"></label>
+<label class="full email-check"><input id="emailUseAction" type="checkbox"> Use the reviewed next action</label>
 <label class="full email-check"><input id="emailUseDeadline" type="checkbox"> Use the reviewed deadline</label>
 </div>
 <div class="dialog-actions"><button id="emailBack" class="secondary" type="button">Paste another</button><button class="primary" type="submit">Save reviewed update</button></div>
