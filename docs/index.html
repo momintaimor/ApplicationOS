@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="styles.css">
 <script defer src="tracker.js"></script>
 <script defer src="app.js"></script>
+<script defer src="email-intake.js"></script>
+<script defer src="email-ui.js"></script>
 </head>
 <body>
 <header class="bar"><div class="wrap brand"><span class="mark" aria-hidden="true">A/</span><strong>ApplicationOS</strong><span class="pill">Portable edition</span></div></header>
@@ -21,7 +23,7 @@
 <div><span>All applications</span><strong id="all">0</strong></div><div><span>In progress</span><strong id="active">0</strong></div><div><span>Due today or overdue</span><strong id="due">0</strong></div><div><span>Offers</span><strong id="offers">0</strong></div>
 </section>
 <section class="workspace" aria-labelledby="pipeline">
-<div class="heading"><div><p class="eyebrow">THE PIPELINE</p><h2 id="pipeline">Applications</h2></div><div class="actions"><button id="import" type="button" class="secondary">Import CSV</button><button id="export" type="button" class="secondary">Export CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden></div></div>
+<div class="heading"><div><p class="eyebrow">THE PIPELINE</p><h2 id="pipeline">Applications</h2></div><div class="actions"><button id="emailImport" type="button" class="secondary">Import from email</button><button id="import" type="button" class="secondary">Import CSV</button><button id="export" type="button" class="secondary">Export CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden></div></div>
 <div class="tools">
 <label>Search<input id="search" type="search" placeholder="Company, role, notes…"></label>
 <label>Status<select id="filter"><option value="">All statuses</option></select></label>
@@ -49,6 +51,31 @@
 </div>
 <p id="formError" role="alert" class="error" hidden></p>
 <div class="dialog-actions"><button class="danger" id="delete" type="button" hidden>Delete record</button><button class="primary" type="submit">Save application</button></div>
+</form>
+</dialog>
+<dialog id="emailDialog" aria-labelledby="emailTitle">
+<form id="emailForm" autocomplete="off">
+<div class="heading"><h2 id="emailTitle">Import from email</h2><button id="emailClose" class="secondary" type="button">Close</button></div>
+<p class="fine email-copy">Paste a plain-text recruiting email. Nothing leaves this browser, and the original message is not saved.</p>
+<div id="emailPaste">
+<label>Email text<textarea id="emailText" rows="7" maxlength="20000" autocomplete="off" spellcheck="false" placeholder="Subject: Application confirmation: Software Intern at Example Labs"></textarea></label>
+<div class="dialog-actions"><button id="emailExample" class="secondary" type="button">Try an example</button><button id="emailAnalyze" class="primary" type="button">Review suggestions</button></div>
+</div>
+<div id="emailReview" hidden>
+<p class="fine email-copy">Review the suggestions, then choose a new or existing application. For an existing record the company, role, notes, and link stay unchanged.</p>
+<ul id="emailWarnings" class="email-warnings" aria-live="polite" hidden></ul>
+<div class="form-grid">
+<label class="full">Where should this go?<select id="emailTarget" required><option value="">Choose a destination…</option></select></label>
+<p id="emailCurrent" class="fine email-copy full" hidden></p>
+<label>Suggested company<input id="emailCompany" maxlength="150"></label>
+<label>Suggested role<input id="emailRole" maxlength="150"></label>
+<label>Status<select id="emailStatus"><option value="">No status change / Saved for a new record</option></select></label>
+<label>Suggested deadline<input id="emailDeadline" type="date"></label>
+<label class="full email-check"><input id="emailUseDeadline" type="checkbox"> Use the reviewed deadline</label>
+</div>
+<div class="dialog-actions"><button id="emailBack" class="secondary" type="button">Paste another</button><button class="primary" type="submit">Save reviewed update</button></div>
+</div>
+<p id="emailError" role="alert" class="error" hidden></p>
 </form>
 </dialog>
 </body>

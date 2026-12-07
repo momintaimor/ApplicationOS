@@ -123,5 +123,22 @@
     const a = node('a'); a.href = uri; a.download = 'applicationos-'+M.today()+'.csv'; document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(uri),1000); inform('CSV exported.');
   });
+  // A small in-memory bridge. The email dialog can commit only a reviewed record.
+  window.ApplicationOSRecords = {
+    list: () => rows.map(r=>({...r})),
+    commit: (record, message) => {
+      const prior = rows.find(r=>r.id===record.id);
+      if (record.id && !prior) throw Error('This record is no longer available.');
+      const key = value => value.trim().replace(/\s+/g,' ').toLowerCase();
+      const matchingTitle = rows.some(r=>key(r.company)===key(record.company) && key(r.role)===key(record.role));
+      if (!prior && (matchingTitle || M.duplicate(rows, record))) {
+        throw Error('An application with that company and role already exists. Choose it from the destination list.');
+      }
+      const next = {...record,id:prior?.id ?? uid(),demo:prior?.demo===true};
+      save(prior ? rows.map(r=>r.id===prior.id?next:r) : [...rows,next]);
+      $('search').value=''; $('filter').value=''; $('view').value='all'; render();
+      say(message);
+    }
+  };
   render();
 })();

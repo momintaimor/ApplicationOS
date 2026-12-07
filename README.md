@@ -12,7 +12,9 @@ The portable edition keeps records in this browser profile only using local stor
 
 To move your existing tracker, export a CSV from the FastAPI edition, then use **Import CSV** in the portable edition. Blank status becomes **Saved**. Import does not overwrite records; it reports skipped duplicates and invalid rows. Import checks posting links (including supported Greenhouse/Lever/Ashby posting IDs) when both records have them, and normalized company + role when neither has a link. Two distinct requisitions can share a title. If one entry has no posting link, add it before reimporting to avoid a possible duplicate. The older FastAPI edition still treats identical company + role as a duplicate; use distinct role labels for multiple requisitions when importing back into that edition. Export neutralizes spreadsheet formulas by prefixing potentially active cells with an apostrophe.
 
-Verify the portable edition with `node --test tests/portable.test.cjs`. Its files are self-contained under `docs/` and can be served by any static host without deploying the FastAPI backend.
+Use **Import from email** to paste a recruiting message or load the fictional example. Review and edit the suggested status and date, then explicitly choose an existing application or create a new one. The app leaves uncertain fields blank, never automatically merges records, and will not move a record backwards. An existing due date changes only when you opt in to the reviewed date; notes and posting links stay intact. Pasted messages are parsed in the browser, cleared after review begins, and not stored or sent. This is not an inbox or Gmail connection.
+
+Verify the portable edition with `node --test tests/*.test.cjs`. Its files are self-contained under `docs/` and can be served by any static host without deploying the FastAPI backend.
 
 ## Server edition (FastAPI + SQLite)
 
