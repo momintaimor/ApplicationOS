@@ -1,66 +1,49 @@
-﻿# ApplicationOS v0.3.0
-A local-first job application tracker for Project ACE. Manage application records, statuses, deadlines, next actions and notes. Filter records, inspect overdue actions, import/export CSV, view pipeline and weekly application counts, and move records on a Kanban board. Light/dark mode and responsive layout are included.
+# ApplicationOS
 
-## CSV import
-Use headers `company,role,status,url,applied,deadline,next_action,notes`; only company and role are required. Dates use YYYY-MM-DD. Duplicate company/role combinations are skipped (case and whitespace insensitive); different postings with the same company and role may require a distinct role label. Invalid rows are reported. Export and import locally; do not commit recruitment records.
+**A local-first tracker for an internship or job search.** See what you applied to, what changed, and who needs a follow-up without rebuilding the story from your inbox.
 
-## Upgrade from v0.1
-Stop the server, back up applications.db, replace the source files, restart and run tests. The database schema is unchanged.
+[Latest release: v0.3.0](https://github.com/momintaimor/ApplicationOS/releases/tag/v0.3.0) · [Test runs](https://github.com/momintaimor/ApplicationOS/actions)
 
-## Windows setup (PowerShell)
+## What it does
+
+- Track companies, roles, statuses, deadlines, notes, and next actions in a filterable list or Kanban board.
+- See overdue follow-ups, pipeline totals, and weekly application counts.
+- Import and export records as CSV.
+- Manually sync Gmail with optional **read-only** OAuth and review likely employer and application matches. The software does not send email or submit applications.
+
+ApplicationOS uses a plain HTML/CSS/JavaScript interface, a FastAPI API, and SQLAlchemy with a local SQLite database.
+
+## Run locally
+
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
-Open http://127.0.0.1:8000. API docs: http://127.0.0.1:8000/docs.
 
-## Tests
-`python -m pytest -q` (inside the virtual environment).
+Open http://127.0.0.1:8000. The API docs are at http://127.0.0.1:8000/docs.
 
-## Architecture
-Browser (HTML/CSS/JavaScript) â†’ FastAPI REST API â†’ SQLAlchemy â†’ SQLite. SQLite stores records in applications.db. PostgreSQL can be configured with DATABASE_URL (e.g. postgresql+psycopg://user:password@localhost/db), but has not yet been integration-tested. Dockerfile and CI workflow supplied; neither has been executed here.
+Run the tests with `python -m pytest -q` inside the virtual environment. A Dockerfile is included. PostgreSQL is configurable through `DATABASE_URL` but has not been integration-tested.
 
-## Scope and security
-Single-user local prototype, without authentication. Do not expose it to the public internet. No Gmail connection, notifications, automatic submissions, or account creation are implemented. No real application records are bundled. CSV export covers all records. Database and credentials are excluded from Git.
+## Import a CSV
+
+Use the columns `company,role,status,url,applied,deadline,next_action,notes`. Only company and role are required. Dates use `YYYY-MM-DD`. Duplicate company/role combinations are skipped regardless of case or surrounding whitespace. If there are two distinct postings with the same company and role, give them distinct role labels.
+
+If upgrading from v0.1, stop the server and back up `applications.db` before replacing the source files.
+
+## Optional Gmail setup (Windows)
+
+1. Enable the Gmail API and create a Desktop OAuth client in Google Cloud Console.
+2. Put its `credentials.json` in `%LOCALAPPDATA%\ApplicationOS`.
+3. Run `python app/gmail_auth.py` and authorize read-only access.
+4. Start the app, open `/intelligence`, and select **Sync Gmail**.
+
+The import stores selected email information in local SQLite and suggests classifications, application matches, and possible deadlines. Review suggestions yourself. The sync is manual; there are no automatic deadline notifications.
+
+## Privacy and scope
+
+This is a single-user prototype without app authentication. **Run it on localhost and do not expose it to the public internet.** OAuth files and local databases are excluded from Git. Never commit your database, credentials, mailbox exports, or actual recruiting records. Use fictional records in public demos and screenshots.
 
 ## Roadmap
-- React/TypeScript frontend and Tailwind styling
-- PostgreSQL integration testing and schema migrations
-- Gmail OAuth with read-only permissions and assessment extraction
-- User-approved reminders and stronger posting-ID duplicate detection
-- Authentication and secure deployment
-## v0.3.0 - Recruitment Intelligence
-ApplicationOS now integrates with Gmail to help users
-manage recruitment communications alongside applications.
-### New features
-- Secure Google OAuth 2.0 authentication
-- Read-only Gmail integration
-- Recruitment email classification
-- Employer identification
-- Application matching suggestions
-- Missing application detection
-- Recruitment intelligence dashboard
-- One-click Gmail synchronization
-- Persistent SQLite email storage
-- Duplicate email prevention
-- Exponential backoff and API rate limiting
-- Preliminary deadline extraction
-- Eleven passing automated tests
-### Gmail setup
-1. Enable the Gmail API in Google Cloud Console.
-2. Create a Desktop OAuth client.
-3. Store credentials.json in a private local directory.
-   On Windows, use %LOCALAPPDATA%\ApplicationOS.
-4. Run python app/gmail_auth.py.
-5. Authorize read-only Gmail access.
-6. Launch ApplicationOS.
-7. Navigate to /intelligence and select Sync Gmail.
-### Security and limitations
-OAuth credentials, tokens and local databases are excluded
-from version control. Run the application on localhost.
-Email classification and employer matching are heuristic.
-Review suggested changes before updating applications.
-Automatic background synchronization and deadline
-notifications are planned for a future release.
 
+More reliable posting-ID duplicate detection, stronger suggestions and user-approved reminders, PostgreSQL integration testing and migrations, and authentication before any hosted deployment.
