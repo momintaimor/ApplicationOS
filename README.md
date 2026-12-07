@@ -2,9 +2,19 @@
 
 **A local-first tracker for an internship or job search.** See what you applied to, what changed, and who needs a follow-up without rebuilding the story from your inbox.
 
-[Latest release: v0.3.0](https://github.com/momintaimor/ApplicationOS/releases/tag/v0.3.0) · [Test runs](https://github.com/momintaimor/ApplicationOS/actions)
+[FastAPI release: v0.3.0](https://github.com/momintaimor/ApplicationOS/releases/tag/v0.3.0) · [Test runs](https://github.com/momintaimor/ApplicationOS/actions)
 
-## What it does
+## Portable edition: no install or account
+
+**[Open ApplicationOS](https://applicationos-tracker.mattekiwi5.chatgpt.site)** in a modern browser, or download the repository ZIP, extract it, and open `docs/index.html`. **Try sample data** to explore a fictional pipeline, or **Add application** to start a real one. Use the **Due today or overdue** or **With a next step or due date** view to choose what to do next. Edit any record to update its status, action, dates, or notes.
+
+The portable edition keeps records in this browser profile only using local storage. It has no backend, account, analytics, or inbox access. Records do not sync between devices, file paths, or hosting origins. If storage is unavailable (including some private/file browsing contexts), it warns that data is temporary; use **Export CSV** before leaving. Keep your export private: it includes the notes, actions, and job posting links you entered.
+
+To move your existing tracker, export a CSV from the FastAPI edition, then use **Import CSV** in the portable edition. Blank status becomes **Saved**. Import does not overwrite records; it reports skipped duplicates and invalid rows. Import checks posting links (including supported Greenhouse/Lever/Ashby posting IDs) when both records have them, and normalized company + role when neither has a link. Two distinct requisitions can share a title. If one entry has no posting link, add it before reimporting to avoid a possible duplicate. The older FastAPI edition still treats identical company + role as a duplicate; use distinct role labels for multiple requisitions when importing back into that edition. Export neutralizes spreadsheet formulas by prefixing potentially active cells with an apostrophe.
+
+Verify the portable edition with `node --test tests/portable.test.cjs`. Its files are self-contained under `docs/` and can be served by any static host without deploying the FastAPI backend.
+
+## Server edition (FastAPI + SQLite)
 
 - Track companies, roles, statuses, deadlines, notes, and next actions in a filterable list or Kanban board.
 - See overdue follow-ups, pipeline totals, and weekly application counts.
@@ -42,7 +52,7 @@ The import stores selected email information in local SQLite and suggests classi
 
 ## Privacy and scope
 
-This is a single-user prototype without app authentication. **Run it on localhost and do not expose it to the public internet.** OAuth files and local databases are excluded from Git. Never commit your database, credentials, mailbox exports, or actual recruiting records. Use fictional records in public demos and screenshots.
+The FastAPI server is a single-user prototype without app authentication. **Run it on localhost and do not expose it to the public internet.** OAuth files and local databases are excluded from Git. Never commit your database, credentials, mailbox exports, or actual recruiting records. Use fictional records in public demos and screenshots.
 
 ## Roadmap
 

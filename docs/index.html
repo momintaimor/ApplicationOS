@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A private, no-sign-in tracker for your job search.">
+<meta name="theme-color" content="#f5f3ee">
+<title>ApplicationOS | Job search tracker</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="tracker.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap brand"><span class="mark" aria-hidden="true">A/</span><strong>ApplicationOS</strong><span class="pill">Portable edition</span></div></header>
+<main class="wrap">
+<section class="intro" aria-labelledby="title">
+<div><p class="eyebrow">YOUR JOB SEARCH WORKSPACE</p><h1 id="title">Know what’s next.</h1><p>Track applications, see what’s due, and pick up where you left off. No account or inbox access needed.</p></div>
+<div class="actions"><button id="demo" type="button" class="secondary">Try sample data</button><button id="new" type="button" class="primary">+ Add application</button></div>
+</section>
+<section class="stats" aria-label="Application totals">
+<div><span>All applications</span><strong id="all">0</strong></div><div><span>In progress</span><strong id="active">0</strong></div><div><span>Due today or overdue</span><strong id="due">0</strong></div><div><span>Offers</span><strong id="offers">0</strong></div>
+</section>
+<section class="workspace" aria-labelledby="pipeline">
+<div class="heading"><div><p class="eyebrow">THE PIPELINE</p><h2 id="pipeline">Applications</h2></div><div class="actions"><button id="import" type="button" class="secondary">Import CSV</button><button id="export" type="button" class="secondary">Export CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden></div></div>
+<div class="tools">
+<label>Search<input id="search" type="search" placeholder="Company, role, notes…"></label>
+<label>Status<select id="filter"><option value="">All statuses</option></select></label>
+<label>View<select id="view"><option value="all">All applications</option><option value="next">With a next step or due date</option><option value="due">Due today or overdue</option></select></label>
+</div>
+<p id="notice" role="status" aria-live="polite" class="notice" hidden></p>
+<p id="error" role="alert" class="error" hidden></p>
+<details id="importErrors" hidden><summary>See import errors</summary><ul id="badRows"></ul></details>
+<div id="items" class="items"></div>
+</section>
+<p class="fine">Records stay in this browser profile. Export a CSV backup before clearing browser data or changing devices. Sample records are fictional; <button id="clearDemo" class="link" type="button" hidden>remove samples</button><span id="demoHint">you can load and remove them anytime.</span></p>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle">
+<form id="record">
+<div class="heading"><h2 id="editorTitle">Add application</h2><button id="cancel" class="secondary" type="button">Close</button></div>
+<div class="form-grid">
+<label>Company <span aria-hidden="true">*</span><input name="company" required maxlength="150" autocomplete="organization"></label>
+<label>Role <span aria-hidden="true">*</span><input name="role" required maxlength="150"></label>
+<label>Status<select name="status"></select></label>
+<label>Posting link<input name="url" type="url" maxlength="2048" placeholder="https://…"></label>
+<label>Date applied<input type="date" name="applied"></label>
+<label>Due date<input type="date" name="deadline"></label>
+<label class="full">Next action<input name="next_action" maxlength="500" placeholder="Prepare for the recruiter call"></label>
+<label class="full">Notes<textarea name="notes" maxlength="5000" rows="3"></textarea></label>
+</div>
+<p id="formError" role="alert" class="error" hidden></p>
+<div class="dialog-actions"><button class="danger" id="delete" type="button" hidden>Delete record</button><button class="primary" type="submit">Save application</button></div>
+</form>
+</dialog>
+</body>
+</html>
